@@ -1,53 +1,55 @@
-# Librerie IEC 61131-3 per draw.io
+# IEC 61131-3 libraries for draw.io
 
-Due librerie gratuite per disegnare SFC (GRAFCET) e Ladder con [draw.io](https://app.diagrams.net).
-Sono la versione draw.io delle librerie Visio di questa repository.
+Two free libraries to draw SFC (GRAFCET) and Ladder diagrams with [draw.io](https://app.diagrams.net).
+They are the draw.io version of the Visio stencils in this repository.
 
-| File | Contenuto |
+| File | Content |
 |---|---|
-| `IEC61131-3_SFC.xml` | 38 forme SFC/GRAFCET: passi, transizioni, azioni, divergenze e convergenze OR/AND, cicli, salti, cornice, cartigli, frontespizio |
-| `IEC61131-3_LADDER.xml` | 28 forme Ladder: contatti NA/NC/P/N, bobine, Set/Reset, barre, nodi, blocchi funzione (TON, TOF, TP, CTU, CTD, R_TRIG, F_TRIG, SR, RS) e rung pronti |
-| `esempi/Esempio_SFC.drawio` | Esempio SFC completo (stesso schema di `example.pdf`) |
-| `esempi/Esempio_LADDER.drawio` | Esempio Ladder (stesso schema di `example.pdf`) |
+| `IEC61131-3_SFC.xml` | 38 SFC/GRAFCET shapes: steps, transitions, actions, OR/AND divergences and convergences, loops, jumps, frame, title blocks, front page |
+| `IEC61131-3_LADDER.xml` | 28 Ladder shapes: NO/NC/P/N contacts, coils, Set/Reset coils, power rails, nodes, function blocks (TON, TOF, TP, CTU, CTD, R_TRIG, F_TRIG, SR, RS) and ready-made rungs |
+| `examples/Example_SFC.drawio` | Complete SFC example (same diagram as `example.pdf`) |
+| `examples/Example_LADDER.drawio` | Ladder example (same diagram as `example.pdf`) |
+| `examples/Exercise_Mixing_plant_SFC.drawio` | SFC exercise: mixing plant on an A4 sheet with frame and title block |
 
-## Aprire le librerie con un clic
+## Open the libraries with one click
 
-Apri questo link. draw.io si avvia con le due librerie già nel pannello di sinistra:
+Open this link. draw.io starts with both libraries in the left panel:
 
 https://app.diagrams.net/?splash=0&clibs=Uhttps%3A%2F%2Fraw.githubusercontent.com%2Favafab%2FIEC-61131-3-Visio-stencils%2Fmaster%2Fdrawio%2FIEC61131-3_SFC.xml;Uhttps%3A%2F%2Fraw.githubusercontent.com%2Favafab%2FIEC-61131-3-Visio-stencils%2Fmaster%2Fdrawio%2FIEC61131-3_LADDER.xml
 
-## Aprire le librerie a mano
+## Open the libraries manually
 
-1. Scarica i file `.xml` di questa cartella.
-2. In draw.io scegli **File → Apri libreria da → Dispositivo...**.
-3. Seleziona `IEC61131-3_SFC.xml` e poi `IEC61131-3_LADDER.xml`.
+1. Download the `.xml` files from this folder.
+2. In draw.io, select **File → Open Library from → Device...**.
+3. Select `IEC61131-3_SFC.xml`, then `IEC61131-3_LADDER.xml`.
 
-In alternativa: **File → Apri libreria da → URL...** e incolla l'indirizzo "raw" del file su GitHub.
+You can also use **File → Open Library from → URL...** and paste the "raw" address of the file on GitHub.
 
-Funziona su app.diagrams.net, draw.io Desktop e l'estensione draw.io per VS Code.
+The libraries work in app.diagrams.net, draw.io Desktop and the draw.io extension for VS Code.
 
-## Come si usano
+## How to use the shapes
 
-- Trascina una forma dal pannello sul foglio.
-- Fai doppio clic su una forma per cambiare il testo (numero del passo, condizione, nome variabile).
-- Per collegare due forme, passa sopra la forma e trascina da un punto di connessione (×) all'altra forma.
-- Le forme composte (divergenze, convergenze, rung) sono già collegate. Puoi spostare, allungare o cancellare ogni parte.
-- Il blocco azione e i blocchi funzione sono gruppi: un clic seleziona il gruppo, un secondo clic seleziona la parte interna.
+- Drag a shape from the panel to the page.
+- Double-click a shape to change its text (step number, condition, variable name).
+- To connect two shapes, move the mouse over a shape and drag from a connection point (×) to the other shape.
+- The compound shapes (divergences, convergences, rungs) are already connected. You can move, stretch or delete each part.
+- The action block and the function blocks are groups: the first click selects the group, the second click selects the inner part.
 
-**Suggerimento:** draw.io disegna i nuovi collegamenti con la freccia.
-Per avere collegamenti senza freccia: seleziona un collegamento della libreria, poi in **Stile** scegli **Imposta come stile predefinito**.
+**Tip:** draw.io draws new connections with an arrow.
+To get connections without an arrow, select a connection from the library, then in **Style** select **Set as Default Style**.
 
-## Rigenerare le librerie
+## Rebuild the libraries
 
-Gli script in `sorgenti/` creano le librerie e gli esempi:
+The scripts in `scripts/` build the libraries and the examples:
 
 ```
-python3 drawio/sorgenti/build_libs.py .
+python3 drawio/scripts/build_libs.py .
+python3 drawio/scripts/example_mix.py .
 ```
 
-Lo script richiede `vss2raw` (pacchetto `libvisio-tools`) per importare cornice e cartigli da `SFC-GRAFCET.vss`.
+The scripts need `vss2raw` (package `libvisio-tools`) to import the frame and the title blocks from `SFC-GRAFCET.vss`.
 
-## Licenza
+## License
 
 IEC 61131-3 stencils pack by Fabrizio Avantaggiato is licensed under a
 [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/).

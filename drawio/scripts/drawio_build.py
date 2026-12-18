@@ -1,4 +1,4 @@
-"""Mattoncini per costruire celle draw.io (mxGraphModel) e stencil compressi."""
+"""Building blocks for draw.io cells (mxGraphModel) and compressed stencils."""
 import base64
 import json
 import urllib.parse
@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 
 def compress(text):
-    """Stessa codifica di Graph.compress() di draw.io: URI-encode, deflate raw, base64."""
+    """Same encoding as Graph.compress() in draw.io: URI-encode, raw deflate, base64."""
     data = urllib.parse.quote(text, safe="~()*!.'-_")
     co = zlib.compressobj(9, zlib.DEFLATED, -15)
     raw = co.compress(data.encode("ascii")) + co.flush()
@@ -20,7 +20,7 @@ def stencil(xml):
 
 
 def pts(points):
-    """Punti di connessione: lista di (x, y) relativi, perimetro disattivato."""
+    """Connection points: list of relative (x, y), perimeter off."""
     return "points=" + json.dumps([[round(x, 4), round(y, 4), 0] for x, y in points], separators=(",", ":")) + ";"
 
 
@@ -75,7 +75,7 @@ class Model:
 
 
 def library(entries):
-    """entries: lista di dict(title, model, w, h)."""
+    """entries: list of dict(title, model, w, h)."""
     items = []
     for e in entries:
         items.append({"xml": e["model"].xml(), "w": e["w"], "h": e["h"],

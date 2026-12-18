@@ -1,10 +1,10 @@
-"""Forme IEC 61131-3 (SFC/GRAFCET e Ladder) per draw.io."""
+"""IEC 61131-3 shapes (SFC/GRAFCET and Ladder) for draw.io."""
 from html import escape as hesc
 from drawio_build import Model, stencil, pts
 
 # ---------------------------------------------------------------- stencil SFC
 TRANSITION = stencil("""
-<shape name="Transizione" w="40" h="20" aspect="variable" strokewidth="inherit">
+<shape name="Transition" w="40" h="20" aspect="variable" strokewidth="inherit">
  <foreground>
   <path><move x="20" y="0"/><line x="20" y="20"/></path><stroke/>
   <strokewidth width="3"/>
@@ -13,7 +13,7 @@ TRANSITION = stencil("""
 </shape>""")
 
 MACRO = stencil("""
-<shape name="Macro-passo" w="40" h="40" aspect="variable" strokewidth="inherit">
+<shape name="Macro step" w="40" h="40" aspect="variable" strokewidth="inherit">
  <foreground>
   <rect x="0" y="0" w="40" h="40"/><fillstroke/>
   <path><move x="0" y="5"/><line x="40" y="5"/></path><stroke/>
@@ -52,33 +52,33 @@ def _coil(name, extra=""):
 </shape>""" % (name, extra))
 
 
-NO = _contact("Contatto NA")
-NC = _contact("Contatto NC", '<path><move x="25" y="31"/><line x="35" y="9"/></path><stroke/>')
-POS = _contact("Contatto P", _letter("P"))
-NEG = _contact("Contatto N", _letter("N"))
-COIL = _coil("Bobina")
-COIL_N = _coil("Bobina negata", '<path><move x="26" y="30"/><line x="34" y="10"/></path><stroke/>')
-COIL_S = _coil("Bobina Set", _letter("S"))
-COIL_R = _coil("Bobina Reset", _letter("R"))
+NO = _contact("NO contact")
+NC = _contact("NC contact", '<path><move x="25" y="31"/><line x="35" y="9"/></path><stroke/>')
+POS = _contact("P contact", _letter("P"))
+NEG = _contact("N contact", _letter("N"))
+COIL = _coil("Coil")
+COIL_N = _coil("Negated coil", '<path><move x="26" y="30"/><line x="34" y="10"/></path><stroke/>')
+COIL_S = _coil("Set coil", _letter("S"))
+COIL_R = _coil("Reset coil", _letter("R"))
 
 RAIL = stencil("""
-<shape name="Barra" w="6" h="200" aspect="variable" strokewidth="inherit">
+<shape name="Power rail" w="6" h="200" aspect="variable" strokewidth="inherit">
  <foreground><strokewidth width="2"/><path><move x="3" y="0"/><line x="3" y="200"/></path><stroke/></foreground>
 </shape>""")
 
 PIN_IN = stencil("""
-<shape name="Pin ingresso" w="60" h="20" aspect="variable" strokewidth="inherit">
+<shape name="Input pin" w="60" h="20" aspect="variable" strokewidth="inherit">
  <foreground><path><move x="0" y="10"/><line x="20" y="10"/></path><stroke/></foreground>
 </shape>""")
 
 PIN_OUT = stencil("""
-<shape name="Pin uscita" w="60" h="20" aspect="variable" strokewidth="inherit">
+<shape name="Output pin" w="60" h="20" aspect="variable" strokewidth="inherit">
  <foreground><path><move x="40" y="10"/><line x="60" y="10"/></path><stroke/></foreground>
 </shape>""")
 
-# ------------------------------------------------------------------- stili
+# ------------------------------------------------------------------- styles
 FONT = "html=1;whiteSpace=wrap;fontFamily=Helvetica;"
-INV = "fillColor=none;"  # stencil senza riempimento
+INV = "fillColor=none;"  # stencil without fill
 STEP_PTS = pts([(0.5, 0), (0.5, 1), (1, 0.5), (0, 0.5)])
 
 S_STEP = "rounded=0;" + FONT + "fontSize=14;" + STEP_PTS
@@ -121,7 +121,7 @@ S_PIN_OUT = PIN_OUT + INV + FONT + "pointerEvents=1;align=right;spacingRight=22;
 BOT, TOP, RIGHT, LEFT, MID = (0.5, 1), (0.5, 0), (1, 0.5), (0, 0.5), (0.5, 0.5)
 
 
-# --------------------------------------------------------------- costruttori SFC
+# --------------------------------------------------------------- SFC builders
 def action(m, x, y, q="N", name="Action"):
     g = m.group(x, y, 140, 40)
     qid = m.vertex(S_ACTQ, 0, 0, 30, 40, q, parent=g)
@@ -130,8 +130,8 @@ def action(m, x, y, q="N", name="Action"):
 
 
 def step(m, x, y, label="1", kind="step", act=None, trans=None):
-    """Passo in (x, y). act = (qualificatore, nome) o stringa; trans = etichetta.
-    Restituisce dict con id del passo, della transizione e y del fondo."""
+    """Step at (x, y). act = (qualifier, name) or a string; trans = label.
+    Returns a dict with the step id, the transition id and the bottom y."""
     style = {"step": S_STEP, "init": S_INIT, "final": S_FINAL, "macro": S_MACRO}[kind]
     sid = m.vertex(style, x, y, 40, 40, label)
     out = {"step": sid, "trans": None, "bottom": y + 40}
@@ -216,7 +216,7 @@ def and_convergence(m, n, x=0, y=0, first=1):
     m.edge(tid, b["step"], S_LINK, exit=BOT, entry=TOP)
 
 
-# ------------------------------------------------------------ costruttori Ladder
+# ------------------------------------------------------------ Ladder builders
 def contact(m, x, y, kind="NO", label="Variable"):
     st = {"NO": NO, "NC": NC, "P": POS, "N": NEG}[kind]
     return m.vertex(st + S_CONTACT, x, y, 60, 40, label)
@@ -236,7 +236,7 @@ def node(m, cx, cy):
 
 
 def branch(m, j1, j1x, c, cy, j2, j2x):
-    """Ramo parallelo: dal nodo j1 al contatto c (centro a quota cy) e poi al nodo j2."""
+    """Parallel branch: from node j1 to contact c (centre at height cy), then to node j2."""
     m.edge(j1, c, S_WIRE, exit=MID, entry=LEFT, waypoints=[(j1x, cy)])
     m.edge(c, j2, S_WIRE, exit=RIGHT, entry=MID, waypoints=[(j2x, cy)])
 
@@ -255,7 +255,7 @@ def fb(m, x, y, inst="Instance", typ="TYPE", ins=("EN", "IN1", "IN2"), outs=("EN
     return g, ids, (w + 40, 20 + bh)
 
 
-# ------------------------------------------------- cartigli importati da Visio
+# ------------------------------------------------- title blocks imported from Visio
 def import_master(m, master, x0=0, y0=0, parent=None, min_font=6):
     w, h = master["w"], master["h"]
     g = parent or m.group(x0, y0, round(w), round(h))
@@ -301,8 +301,8 @@ def import_master(m, master, x0=0, y0=0, parent=None, min_font=6):
     return g
 
 
-LICENSE_HTML = ('<b><font style="font-size:20px">IEC 61131-3 – librerie draw.io</font></b><br>'
-                'di Fabrizio Avantaggiato · avafab@gmail.com<br><br>'
+LICENSE_HTML = ('<b><font style="font-size:20px">IEC 61131-3 – draw.io libraries</font></b><br>'
+                'by Fabrizio Avantaggiato · avafab@gmail.com<br><br>'
                 '<font style="font-size:9px">IEC 61131-3 stencils pack by Fabrizio Avantaggiato is licensed under a '
                 'Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).</font>')
 

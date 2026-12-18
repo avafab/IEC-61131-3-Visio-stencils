@@ -1,9 +1,9 @@
-"""Legge l'output di `vss2raw` (libvisio-tools) e restituisce, per ogni master,
-rettangoli, linee e caselle di testo in unita' draw.io (100 unita' = 1 pollice)."""
+"""Reads the output of `vss2raw` (libvisio-tools) and returns, for each master,
+rectangles, lines and text boxes in draw.io units (100 units = 1 inch)."""
 import re
 import subprocess
 
-UNIT = 100.0  # unita' draw.io per pollice
+UNIT = 100.0  # draw.io units per inch
 
 _num = re.compile(r"svg:(x|y): (-?[\d.]+)in")
 
@@ -38,7 +38,7 @@ def parse(vss_path):
             pts = [(float(x) * UNIT, float(y) * UNIT) for a, x, y in acts if a in "ML" and x]
             kinds = set(a for a, _, _ in acts)
             if not kinds <= {"M", "L", "Z"}:
-                continue  # curve o archi: ignorati
+                continue  # curves or arcs: ignored
             stroke = style.get("draw:stroke", "solid") != "none"
             fill = style.get("draw:fill") == "solid" and style.get("draw:opacity", "100") != "0.0000%"
             sw = float(style.get("svg:stroke-width", "0.01in")[:-2]) * 72
@@ -68,7 +68,7 @@ def parse(vss_path):
             if any(sp["text"].strip() for p in text["paras"] for sp in p["spans"]):
                 cur["texts"].append(text)
             text = None
-    # normalizza: rimuove duplicati e porta l'origine a (0,0)
+    # normalize: remove duplicates and move the origin to (0,0)
     for m in masters.values():
         seen = set(); rects = []
         for r in m["rects"]:

@@ -1,4 +1,4 @@
-"""Esercizio SFC: impianto di miscelazione su foglio A4 con cornice e cartiglio."""
+"""SFC exercise: mixing plant on an A4 sheet with frame and title block."""
 import os
 import sys
 
@@ -12,13 +12,13 @@ masters = raw_import.parse(os.path.join(REPO, "SFC-GRAFCET.vss"))
 FRAME, FOOT = masters["Frame"], masters["Footer vertical"]
 
 m = Model()
-# foglio: cornice + cartiglio
+# sheet: frame + title block
 g = m.group(20, 20, round(FRAME["w"]), round(FRAME["h"]))
 S.import_master(m, FRAME, parent=g)
 g2 = m.group(0, round(FRAME["h"] - FOOT["h"]), round(FOOT["w"]), round(FOOT["h"]), parent=g)
 S.import_master(m, FOOT, parent=g2)
 
-m.vertex("text;html=1;fontSize=18;fontStyle=1;align=left;", 60, 40, 500, 30, "Impianto di miscelazione – SFC (Mixing plant)")
+m.vertex("text;html=1;fontSize=18;fontStyle=1;align=left;", 60, 40, 500, 30, "Mixing plant – SFC")
 
 X = 320
 s0 = S.step(m, X - 20, 100, "0", kind="init", act=("N", "READY_LAMP"), trans="START AND LEVEL_MIN")
@@ -55,18 +55,18 @@ for c, tr, dest in ((L2, "LEVEL_MIN AND AUTO_MODE", "1"), (R2, "LEVEL_MIN AND NO
     m.vertex("text;html=1;fontSize=12;align=left;fontStyle=1;", c + 6, 700, 80, 20, "→ " + dest)
 
 m.vertex(S.S_COMMENT.replace("fontStyle=2;", "") + "spacing=8;strokeColor=default;dashed=1;", 60, 770, 700, 115,
-         "<b>Funzionamento</b><br>"
-         "0 – Impianto pronto. Con START e serbatoio vuoto parte il ciclo.<br>"
-         "1 – Carico l'acqua fino a LEVEL_MAX.<br>"
-         "2 e 3 – In parallelo: mescolo per 30 s e scaldo fino a 60 °C.<br>"
-         "4 e 5 – Attesa: il ciclo continua solo quando sono finite tutte e due.<br>"
-         "6 – Scarico fino a LEVEL_MIN. Con AUTO_MODE riparto dal passo 1, altrimenti torno al passo 0.")
+         "<b>How it works</b><br>"
+         "0 – Plant ready. START with an empty tank starts the cycle.<br>"
+         "1 – Fill the tank with water up to LEVEL_MAX.<br>"
+         "2 and 3 – In parallel: mix for 30 s and heat up to 60 °C.<br>"
+         "4 and 5 – Wait: the cycle continues only when both branches are complete.<br>"
+         "6 – Drain down to LEVEL_MIN. With AUTO_MODE go back to step 1, otherwise go back to step 0.")
 
 xml = m.xml()
-for k, v in (("TITLE:", "TITLE: Impianto di miscelazione"), ("DWG N:", "DWG N: SFC-01"), ("PAGE:", "PAGE: 1/1"),
-             ("CLIENT: ", "CLIENT: Corso PLC")):
+for k, v in (("TITLE:", "TITLE: Mixing plant"), ("DWG N:", "DWG N: SFC-01"), ("PAGE:", "PAGE: 1/1"),
+             ("CLIENT: ", "CLIENT: PLC course")):
     xml = xml.replace("&lt;b&gt;%s&lt;/b&gt;" % k, "&lt;b&gt;%s&lt;/b&gt;" % v, 1)
 m.cells = [xml[len('<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'):-len("</root></mxGraphModel>")]]
-out = os.path.join(REPO, "drawio", "esempi", "Esercizio_miscelatore_SFC.drawio")
-open(out, "w", encoding="utf-8").write(diagram(m, "Miscelatore SFC"))
+out = os.path.join(REPO, "drawio", "examples", "Exercise_Mixing_plant_SFC.drawio")
+open(out, "w", encoding="utf-8").write(diagram(m, "Mixing plant SFC"))
 print(out)

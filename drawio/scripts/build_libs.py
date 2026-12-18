@@ -1,8 +1,8 @@
-"""Genera le librerie draw.io IEC 61131-3 (SFC e Ladder) e i diagrammi di esempio.
+"""Builds the IEC 61131-3 draw.io libraries (SFC and Ladder) and the example diagrams.
 
-Uso:  python3 build_libs.py <cartella_repo>
-Richiede `vss2raw` (pacchetto libvisio-tools) solo per importare cornice e cartigli
-dai file Visio originali (SFC-GRAFCET.vss)."""
+Usage:  python3 build_libs.py <repo_folder>
+Needs `vss2raw` (package libvisio-tools) only to import the frame and title blocks
+from the original Visio file (SFC-GRAFCET.vss)."""
 import os
 import sys
 
@@ -12,7 +12,7 @@ import shapes as S
 
 REPO = sys.argv[1] if len(sys.argv) > 1 else "."
 OUT = os.path.join(REPO, "drawio")
-os.makedirs(os.path.join(OUT, "esempi"), exist_ok=True)
+os.makedirs(os.path.join(OUT, "examples"), exist_ok=True)
 masters = raw_import.parse(os.path.join(REPO, "SFC-GRAFCET.vss"))
 
 
@@ -22,24 +22,24 @@ def entry(title, build, w, h):
     return {"title": title, "model": m, "w": w, "h": h}
 
 
-# ============================================================ libreria SFC
+# ============================================================ SFC library
 sfc = [
-    entry("Info e licenza", lambda m: S.license_card(m), 510, 150),
-    # --- elementi base
-    entry("Passo (Step)", lambda m: m.vertex(S.S_STEP, 0, 0, 40, 40, "1"), 40, 40),
-    entry("Passo iniziale (Initial step)", lambda m: m.vertex(S.S_INIT, 0, 0, 40, 40, "0"), 40, 40),
-    entry("Macro-passo (Macro step)", lambda m: m.vertex(S.S_MACRO, 0, 0, 40, 40, "M1"), 40, 40),
-    entry("Passo finale - bordo spesso (Final step)", lambda m: m.vertex(S.S_FINAL, 0, 0, 40, 40, "9"), 40, 40),
-    entry("Transizione (Transition)", lambda m: m.vertex(S.S_TRANS, 0, 0, 40, 20, "T1"), 40, 20),
-    entry("Blocco azione con qualificatore (N, S, R, P...)", lambda m: S.action(m, 0, 0), 140, 40),
-    entry("Blocco azione semplice (Action box)", lambda m: m.vertex(S.S_ACTION, 0, 0, 140, 40, "Action"), 140, 40),
-    entry("Linea OR - divergenza/convergenza", lambda m: m.vertex(S.or_line_style(S.EVEN), 0, 0, 240, 10), 240, 10),
-    entry("Doppia linea AND - parallelo/sincronizzazione",
+    entry("Info and license", lambda m: S.license_card(m), 510, 150),
+    # --- basic elements
+    entry("Step", lambda m: m.vertex(S.S_STEP, 0, 0, 40, 40, "1"), 40, 40),
+    entry("Initial step", lambda m: m.vertex(S.S_INIT, 0, 0, 40, 40, "0"), 40, 40),
+    entry("Macro step", lambda m: m.vertex(S.S_MACRO, 0, 0, 40, 40, "M1"), 40, 40),
+    entry("Final step (thick border)", lambda m: m.vertex(S.S_FINAL, 0, 0, 40, 40, "9"), 40, 40),
+    entry("Transition", lambda m: m.vertex(S.S_TRANS, 0, 0, 40, 20, "T1"), 40, 20),
+    entry("Action block with qualifier (N, S, R, P...)", lambda m: S.action(m, 0, 0), 140, 40),
+    entry("Simple action block", lambda m: m.vertex(S.S_ACTION, 0, 0, 140, 40, "Action"), 140, 40),
+    entry("OR line - divergence/convergence", lambda m: m.vertex(S.or_line_style(S.EVEN), 0, 0, 240, 10), 240, 10),
+    entry("AND double line - parallel/synchronization",
           lambda m: m.vertex(S.and_line_style(S.EVEN), 0, 0, 240, 6), 240, 6),
-    entry("Collegamento verticale", lambda m: m.edge(style=S.S_LINK, sp=(0, 0), tp=(0, 40)), 1, 40),
-    entry("Collegamento con freccia (ritorno)",
+    entry("Vertical link", lambda m: m.edge(style=S.S_LINK, sp=(0, 0), tp=(0, 40)), 1, 40),
+    entry("Link with arrow (return)",
           lambda m: m.edge(style=S.S_LINK_ARROW, sp=(0, 0), tp=(0, -120)), 1, 120),
-    entry("Commento", lambda m: m.vertex(S.S_COMMENT, 0, 0, 160, 40, "Comment"), 160, 40),
+    entry("Comment", lambda m: m.vertex(S.S_COMMENT, 0, 0, 160, 40, "Comment"), 160, 40),
 ]
 
 
@@ -106,26 +106,26 @@ def b_and_par_simple(m):
 
 
 sfc += [
-    entry("Passo + transizione", b_step, 40, 80),
-    entry("Passo + azione + transizione", b_step_act, 200, 80),
-    entry("Passo iniziale + transizione", b_init, 40, 80),
-    entry("Passo iniziale + azione + transizione", b_init_act, 200, 80),
-    entry("Macro-passo + transizione", b_macro, 40, 80),
-    entry("Macro-passo + azione MACRO + transizione", b_macro2, 200, 80),
-    entry("Sequenza di due passi", b_seq, 200, 180),
-    entry("Divergenza OR a 2 rami (scelta)", lambda m: S.or_divergence(m, 2), 440, 200),
-    entry("Divergenza OR a 3 rami (scelta)", lambda m: S.or_divergence(m, 3), 680, 200),
-    entry("Convergenza OR a 2 rami", lambda m: S.or_convergence(m, 2), 440, 200),
-    entry("Convergenza OR a 3 rami", lambda m: S.or_convergence(m, 3), 680, 200),
-    entry("Divergenza AND a 2 rami (parallelo)", lambda m: S.and_divergence(m, 2), 440, 206),
-    entry("Divergenza AND a 3 rami (parallelo)", lambda m: S.and_divergence(m, 3), 680, 206),
-    entry("Convergenza AND a 2 rami (sincronizzazione)", lambda m: S.and_convergence(m, 2), 440, 206),
-    entry("Convergenza AND a 3 rami (sincronizzazione)", lambda m: S.and_convergence(m, 3), 680, 206),
-    entry("Parallelo AND semplice (2 rami)", b_and_par_simple, 280, 66),
-    entry("Sincronizzazione AND + transizione (2 rami)", lambda m: b_and_sync_t(m, 2), 280, 76),
-    entry("Sincronizzazione AND + transizione (3 rami)", lambda m: b_and_sync_t(m, 3), 520, 76),
-    entry("Ciclo: ritorno al passo iniziale (Loop)", b_loop, 250, 220),
-    entry("Salto a un passo (Jump)", b_jump, 200, 130),
+    entry("Step + transition", b_step, 40, 80),
+    entry("Step + action + transition", b_step_act, 200, 80),
+    entry("Initial step + transition", b_init, 40, 80),
+    entry("Initial step + action + transition", b_init_act, 200, 80),
+    entry("Macro step + transition", b_macro, 40, 80),
+    entry("Macro step + MACRO action + transition", b_macro2, 200, 80),
+    entry("Sequence of two steps", b_seq, 200, 180),
+    entry("OR divergence, 2 branches (selection)", lambda m: S.or_divergence(m, 2), 440, 200),
+    entry("OR divergence, 3 branches (selection)", lambda m: S.or_divergence(m, 3), 680, 200),
+    entry("OR convergence, 2 branches", lambda m: S.or_convergence(m, 2), 440, 200),
+    entry("OR convergence, 3 branches", lambda m: S.or_convergence(m, 3), 680, 200),
+    entry("AND divergence, 2 branches (parallel)", lambda m: S.and_divergence(m, 2), 440, 206),
+    entry("AND divergence, 3 branches (parallel)", lambda m: S.and_divergence(m, 3), 680, 206),
+    entry("AND convergence, 2 branches (synchronization)", lambda m: S.and_convergence(m, 2), 440, 206),
+    entry("AND convergence, 3 branches (synchronization)", lambda m: S.and_convergence(m, 3), 680, 206),
+    entry("Simple AND parallel (2 branches)", b_and_par_simple, 280, 66),
+    entry("AND synchronization + transition (2 branches)", lambda m: b_and_sync_t(m, 2), 280, 76),
+    entry("AND synchronization + transition (3 branches)", lambda m: b_and_sync_t(m, 3), 520, 76),
+    entry("Loop: return to the initial step", b_loop, 250, 220),
+    entry("Jump to a step", b_jump, 200, 130),
 ]
 
 FOOT_H, FOOT_V, FRAME, FRONT = (masters[k] for k in
@@ -140,16 +140,16 @@ def b_sheet(m):
 
 
 sfc += [
-    entry("Cartiglio orizzontale (Footer horizontal)", lambda m: S.import_master(m, FOOT_H),
+    entry("Title block, horizontal", lambda m: S.import_master(m, FOOT_H),
           round(FOOT_H["w"]), round(FOOT_H["h"])),
-    entry("Cartiglio verticale (Footer vertical)", lambda m: S.import_master(m, FOOT_V),
+    entry("Title block, vertical", lambda m: S.import_master(m, FOOT_V),
           round(FOOT_V["w"]), round(FOOT_V["h"])),
-    entry("Cornice A4 (Frame)", lambda m: S.import_master(m, FRAME), round(FRAME["w"]), round(FRAME["h"])),
-    entry("Foglio A4: cornice + cartiglio", b_sheet, round(FRAME["w"]), round(FRAME["h"])),
-    entry("Frontespizio (Front page)", lambda m: S.import_master(m, FRONT), round(FRONT["w"]), round(FRONT["h"])),
+    entry("A4 frame", lambda m: S.import_master(m, FRAME), round(FRAME["w"]), round(FRAME["h"])),
+    entry("A4 sheet: frame + title block", b_sheet, round(FRAME["w"]), round(FRAME["h"])),
+    entry("Front page", lambda m: S.import_master(m, FRONT), round(FRONT["w"]), round(FRONT["h"])),
 ]
 
-# ========================================================== libreria Ladder
+# ========================================================== Ladder library
 def b_node(m):
     n = S.node(m, 30, 10)
     m.edge(None, n, S.S_WIRE, entry=S.MID, sp=(0, 10))
@@ -158,27 +158,27 @@ def b_node(m):
 
 
 lad = [
-    entry("Info e licenza", lambda m: S.license_card(m), 510, 150),
-    entry("Contatto NA (NO)", lambda m: S.contact(m, 0, 0, "NO"), 60, 40),
-    entry("Contatto NC", lambda m: S.contact(m, 0, 0, "NC"), 60, 40),
-    entry("Contatto fronte di salita (P)", lambda m: S.contact(m, 0, 0, "P"), 60, 40),
-    entry("Contatto fronte di discesa (N)", lambda m: S.contact(m, 0, 0, "N"), 60, 40),
-    entry("Bobina (Coil)", lambda m: S.coil(m, 0, 0, ""), 60, 40),
-    entry("Bobina negata", lambda m: S.coil(m, 0, 0, "/"), 60, 40),
-    entry("Bobina Set (S)", lambda m: S.coil(m, 0, 0, "S"), 60, 40),
-    entry("Bobina Reset (R)", lambda m: S.coil(m, 0, 0, "R"), 60, 40),
-    entry("Barra di alimentazione (Vertical net)", lambda m: m.vertex(S.S_RAIL, 0, 0, 6, 200), 6, 200),
-    entry("Collegamento corto (Short net)", lambda m: m.edge(style=S.S_WIRE, sp=(0, 0), tp=(40, 0)), 40, 1),
-    entry("Collegamento lungo (Long net)", lambda m: m.edge(style=S.S_WIRE, sp=(0, 0), tp=(80, 0)), 80, 1),
-    entry("Nodo di collegamento (diramazione)", b_node, 60, 30),
-    entry("Blocco funzione generico (Block)", lambda m: S.fb(m, 0, 0), 140, 120),
+    entry("Info and license", lambda m: S.license_card(m), 510, 150),
+    entry("Normally open contact (NO)", lambda m: S.contact(m, 0, 0, "NO"), 60, 40),
+    entry("Normally closed contact (NC)", lambda m: S.contact(m, 0, 0, "NC"), 60, 40),
+    entry("Rising edge contact (P)", lambda m: S.contact(m, 0, 0, "P"), 60, 40),
+    entry("Falling edge contact (N)", lambda m: S.contact(m, 0, 0, "N"), 60, 40),
+    entry("Coil", lambda m: S.coil(m, 0, 0, ""), 60, 40),
+    entry("Negated coil", lambda m: S.coil(m, 0, 0, "/"), 60, 40),
+    entry("Set coil (S)", lambda m: S.coil(m, 0, 0, "S"), 60, 40),
+    entry("Reset coil (R)", lambda m: S.coil(m, 0, 0, "R"), 60, 40),
+    entry("Power rail (vertical net)", lambda m: m.vertex(S.S_RAIL, 0, 0, 6, 200), 6, 200),
+    entry("Short net", lambda m: m.edge(style=S.S_WIRE, sp=(0, 0), tp=(40, 0)), 40, 1),
+    entry("Long net", lambda m: m.edge(style=S.S_WIRE, sp=(0, 0), tp=(80, 0)), 80, 1),
+    entry("Junction node (branch)", b_node, 60, 30),
+    entry("Generic function block", lambda m: S.fb(m, 0, 0), 140, 120),
 ]
 for typ, ins, outs in [("TON", ("IN", "PT"), ("Q", "ET")), ("TOF", ("IN", "PT"), ("Q", "ET")),
                        ("TP", ("IN", "PT"), ("Q", "ET")), ("CTU", ("CU", "R", "PV"), ("Q", "CV")),
                        ("CTD", ("CD", "LD", "PV"), ("Q", "CV")), ("R_TRIG", ("CLK",), ("Q",)),
                        ("F_TRIG", ("CLK",), ("Q",)), ("SR", ("S1", "R"), ("Q1",)), ("RS", ("S", "R1"), ("Q1",))]:
     rows = max(len(ins), len(outs))
-    lad.append(entry("Blocco %s" % typ, lambda m, t=typ, i=ins, o=outs: S.fb(m, 0, 0, inst=t[0] + "1", typ=t, ins=i, outs=o),
+    lad.append(entry("%s block" % typ, lambda m, t=typ, i=ins, o=outs: S.fb(m, 0, 0, inst=t[0] + "1", typ=t, ins=i, outs=o),
                      140, 60 + rows * 20))
 
 
@@ -232,11 +232,11 @@ def r_rails(m):
 
 
 lad += [
-    entry("Rung: contatto + bobina", r_simple, 360, 40),
-    entry("Rung: contatti in serie (AND)", r_series, 360, 40),
-    entry("Rung: contatti in parallelo (OR)", r_parallel, 360, 100),
-    entry("Rung: autoritenuta marcia/arresto", r_selfhold, 360, 100),
-    entry("Rung con barre di alimentazione", r_rails, 406, 200),
+    entry("Rung: contact + coil", r_simple, 360, 40),
+    entry("Rung: contacts in series (AND)", r_series, 360, 40),
+    entry("Rung: contacts in parallel (OR)", r_parallel, 360, 100),
+    entry("Rung: start/stop self-holding", r_selfhold, 360, 100),
+    entry("Rung with power rails", r_rails, 406, 200),
 ]
 
 with open(os.path.join(OUT, "IEC61131-3_SFC.xml"), "w", encoding="utf-8") as f:
@@ -245,11 +245,11 @@ with open(os.path.join(OUT, "IEC61131-3_LADDER.xml"), "w", encoding="utf-8") as 
     f.write(library(lad))
 
 
-# ========================================================= esempi (da example.pdf)
+# ========================================================= examples (from example.pdf)
 def example_sfc():
     m = Model()
     S.license_card(m, 160, 20)
-    X = 380  # asse principale
+    X = 380  # main axis
     s01 = S.step(m, X - 20, 210, "0.1", kind="init", trans="T0")
     s02 = S.step(m, X - 20, 310, "0.2", act=S.ACT)
     m.edge(s01["trans"], s02["step"], S.S_LINK, exit=S.BOT, entry=S.TOP)
@@ -316,7 +316,7 @@ def example_ladder():
     S.branch(m, j1, 80, e, 420, j2, 190)
     m.edge(j2, f, S.S_WIRE, exit=S.MID, entry=S.LEFT)
     m.edge(f, r, S.S_WIRE, exit=S.RIGHT, entry=(0.5, 140 / 460))
-    # rung 3: blocco funzione
+    # rung 3: function block
     g = S.contact(m, 100, 530, "NO", "Machine ready")
     gid, pins, _ = S.fb(m, 380, 490, inst="Drive 1", typ="DRIVE")
     m.edge(l, g, S.S_WIRE, exit=(0.5, 330 / 460), entry=S.LEFT)
@@ -325,8 +325,8 @@ def example_ladder():
     return m
 
 
-with open(os.path.join(OUT, "esempi", "Esempio_SFC.drawio"), "w", encoding="utf-8") as f:
-    f.write(diagram(example_sfc(), "Esempio SFC"))
-with open(os.path.join(OUT, "esempi", "Esempio_LADDER.drawio"), "w", encoding="utf-8") as f:
-    f.write(diagram(example_ladder(), "Esempio Ladder"))
-print("SFC:", len(sfc), "forme  | Ladder:", len(lad), "forme")
+with open(os.path.join(OUT, "examples", "Example_SFC.drawio"), "w", encoding="utf-8") as f:
+    f.write(diagram(example_sfc(), "SFC example"))
+with open(os.path.join(OUT, "examples", "Example_LADDER.drawio"), "w", encoding="utf-8") as f:
+    f.write(diagram(example_ladder(), "Ladder example"))
+print("SFC:", len(sfc), "shapes  | Ladder:", len(lad), "shapes")
